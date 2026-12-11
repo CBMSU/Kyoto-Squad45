@@ -56,6 +56,7 @@ class OdrconHttpClientTest {
 
             assertEquals(StatusChamado.ABERTO, chamado.status());
             assertEquals(chamado, cliente.buscarChamado(chamado.id(), MORADOR).orElseThrow());
+            assertEquals(List.of(chamado), cliente.listarChamadosDoMorador(MORADOR));
             assertTrue(servidor.requerimentoEnviado.get().contains("\"tipo\":\"mediacao\""));
             assertTrue(servidor.requerimentoEnviado.get().contains("\"requerente_id\":\"" + MORADOR));
             assertTrue(servidor.requerimentoEnviado.get().contains("\"requerido_id\":\"" + DESTINATARIO));

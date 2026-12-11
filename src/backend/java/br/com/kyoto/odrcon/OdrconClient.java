@@ -19,4 +19,6 @@ public interface OdrconClient {
     void registrarMensagem(String chamadoId, String userId, String texto) throws OdrconException;
 
     Optional<Chamado> buscarChamado(String chamadoId, String userId) throws OdrconException;
+
+    List<Chamado> listarChamadosDoMorador(String userId) throws OdrconException;
 }
