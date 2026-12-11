@@ -18,5 +18,5 @@ public interface OdrconClient {
 
     void registrarMensagem(String chamadoId, String userId, String texto) throws OdrconException;
 
-    Optional<Chamado> buscarChamado(String chamadoId) throws OdrconException;
+    Optional<Chamado> buscarChamado(String chamadoId, String userId) throws OdrconException;
 }

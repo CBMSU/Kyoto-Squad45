@@ -130,9 +130,12 @@ public final class OdrconEmMemoria implements OdrconClient {
     @Override
     public synchronized Chamado abrirChamado(NovoChamado novo) throws OdrconException {
         exigirResidencia(novo.requerenteId(), novo.condominioId());
+        if (novo.requeridoId() != null) {
+            exigirResidencia(novo.requeridoId(), novo.condominioId());
+        }
         Chamado chamado = new Chamado(
                 UUID.randomUUID().toString(), novo.condominioId(), novo.requerenteId(),
-                null, novo.unidadeRequerida(), novo.titulo(), novo.descricao(), StatusChamado.ABERTO);
+                novo.requeridoId(), novo.unidadeRequerida(), novo.titulo(), novo.descricao(), StatusChamado.ABERTO);
         chamados.put(chamado.id(), chamado);
         return chamado;
     }
@@ -158,8 +161,13 @@ public final class OdrconEmMemoria implements OdrconClient {
     }
 
     @Override
-    public synchronized Optional<Chamado> buscarChamado(String chamadoId) {
-        return Optional.ofNullable(chamados.get(chamadoId));
+    public synchronized Optional<Chamado> buscarChamado(String chamadoId, String userId) throws OdrconException {
+        Chamado chamado = chamados.get(chamadoId);
+        if (chamado != null && !chamado.participante(userId)) {
+            throw new OdrconException(OdrconException.Motivo.SEM_PERMISSAO,
+                    "Usuário não participa do requerimento");
+        }
+        return Optional.ofNullable(chamado);
     }
 
     private void exigirResidencia(String userId, String condominioId) throws OdrconException {

@@ -72,9 +72,15 @@ class OdrconEmMemoriaTest {
         assertEquals(OdrconException.Motivo.SEM_PERMISSAO, semPermissao.motivo());
 
         Chamado chamado = client.abrirChamado(new NovoChamado(
-                "ana", "cond-1", "Barulho", "Som alto", "201"));
+                "ana", "cond-1", "Barulho", "Som alto", "201", "bia"));
         client.registrarMensagem(chamado.id(), "ana", "  Continua  ");
         assertEquals("Continua", client.conversas(chamado.id()).getFirst().mensagem());
+        client.registrarMensagem(chamado.id(), "bia", "Vou reduzir o som");
+        assertEquals(2, client.conversas(chamado.id()).size());
+        assertEquals(chamado, client.buscarChamado(chamado.id(), "bia").orElseThrow());
+        OdrconException leituraNegada = assertThrows(OdrconException.class,
+                () -> client.buscarChamado(chamado.id(), "carlos"));
+        assertEquals(OdrconException.Motivo.SEM_PERMISSAO, leituraNegada.motivo());
 
         OdrconException outraPessoa = assertThrows(OdrconException.class,
                 () -> client.registrarMensagem(chamado.id(), "carlos", "Oi"));
