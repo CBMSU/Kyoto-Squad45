@@ -206,6 +206,22 @@ public final class OdrconHttpClient implements OdrconClient {
         return Optional.of(chamado);
     }
 
+    @Override
+    public List<Chamado> listarChamadosDoMorador(String userId) throws OdrconException {
+        if (vazio(userId)) {
+            throw new OdrconException(OdrconException.Motivo.DADOS_INVALIDOS, "Usuário é obrigatório");
+        }
+        String participante = "or=" + codificar("(requerente_id.eq." + userId + ",requerido_id.eq." + userId + ")");
+        JsonNode dados = consultar("requerimentos",
+                "id,condominio_id,requerente_id,requerido_id,unidade_requerida,titulo,descricao,status",
+                participante);
+        List<Chamado> chamados = new ArrayList<>();
+        for (JsonNode dado : dados) {
+            chamados.add(chamado(dado));
+        }
+        return List.copyOf(chamados);
+    }
+
     private Optional<Morador> perfil(String userId) throws OdrconException {
         JsonNode perfis = consultar("profiles", "user_id,full_name,phone", filtro("user_id", userId));
         return perfis.isEmpty() ? Optional.empty() : Optional.of(morador(perfis.get(0)));

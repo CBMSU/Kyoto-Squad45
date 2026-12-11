@@ -170,6 +170,17 @@ public final class OdrconEmMemoria implements OdrconClient {
         return Optional.ofNullable(chamado);
     }
 
+    @Override
+    public synchronized List<Chamado> listarChamadosDoMorador(String userId) {
+        List<Chamado> encontrados = new ArrayList<>();
+        for (Chamado chamado : chamados.values()) {
+            if (chamado.participante(userId)) {
+                encontrados.add(chamado);
+            }
+        }
+        return List.copyOf(encontrados);
+    }
+
     private void exigirResidencia(String userId, String condominioId) throws OdrconException {
         for (Morador morador : moradores) {
             if (morador.userId().equals(userId) && morador.resideEm(condominioId)) {
