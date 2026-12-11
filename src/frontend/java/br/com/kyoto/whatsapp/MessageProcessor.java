@@ -1,5 +1,7 @@
 package br.com.kyoto.whatsapp;
 
+import br.com.kyoto.core.conversa.MotorDaConversa;
+import br.com.kyoto.core.conversa.RespostaConversa;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.time.Instant;
@@ -8,10 +10,12 @@ import java.util.Map;
 
 // Cuida das mensagens e evita responder novamente ao mesmo ID.
 final class MessageProcessor {
+    private final MotorDaConversa motor;
     private final WebhookHandler.MessageSender sender;
     private final Map<String, Instant> answered = new LinkedHashMap<>();
 
-    MessageProcessor(WebhookHandler.MessageSender sender) {
+    MessageProcessor(MotorDaConversa motor, WebhookHandler.MessageSender sender) {
+        this.motor = motor;
         this.sender = sender;
     }
 
@@ -37,8 +41,8 @@ final class MessageProcessor {
         Instant now = Instant.now();
         answered.values().removeIf(time -> time.isBefore(now.minusSeconds(86400)));
         if (answered.containsKey(id)) return;
-        // Personalize a resposta aqui. O texto recebido está na variável text.
-        sender.send(from, "Olá! Recebemos sua mensagem. Obrigado pelo contato!");
+        RespostaConversa response = motor.receber(from, text);
+        if (response.temTexto()) sender.send(from, response.texto());
         answered.put(id, now);
         if (answered.size() > 10_000) answered.remove(answered.keySet().iterator().next());
         // Se o envio falhar, o ID não é salvo e a Meta pode reenviar o evento.

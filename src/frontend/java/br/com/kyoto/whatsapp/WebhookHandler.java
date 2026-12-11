@@ -1,5 +1,6 @@
 package br.com.kyoto.whatsapp;
 
+import br.com.kyoto.core.conversa.MotorDaConversa;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -18,9 +19,10 @@ public class WebhookHandler implements HttpHandler {
     private final WebhookVerification verification;
     private final MessageProcessor messages;
 
-    public WebhookHandler(String verifyToken, String appSecret, MessageSender sender) {
+    public WebhookHandler(String verifyToken, String appSecret, MotorDaConversa motor,
+                          MessageSender sender) {
         this.verification = new WebhookVerification(verifyToken, appSecret);
-        this.messages = new MessageProcessor(sender);
+        this.messages = new MessageProcessor(motor, sender);
     }
 
     @Override
